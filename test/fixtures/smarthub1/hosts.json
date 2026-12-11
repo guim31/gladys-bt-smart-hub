@@ -1,0 +1,65 @@
+{
+  "reply": {
+    "uid": 0,
+    "id": 1,
+    "error": { "code": 16777216, "description": "XMO_REQUEST_NO_ERR" },
+    "actions": [
+      {
+        "uid": 1,
+        "id": 1,
+        "error": { "code": 16777216, "description": "XMO_NO_ERR" },
+        "callbacks": [
+          {
+            "uid": 1,
+            "result": { "code": 16777216, "description": "XMO_NO_ERR" },
+            "xpath": "Device/Hosts/Hosts",
+            "parameters": {
+              "value": [
+                {
+                  "uid": 1,
+                  "Alias": "HOST-1",
+                  "PhysAddress": "B0:C1:D2:00:00:01",
+                  "IPAddress": "192.0.2.10",
+                  "AddressSource": "DHCP",
+                  "HostName": "alices-phone",
+                  "UserHostName": "Alice phone",
+                  "UserFriendlyName": "",
+                  "Active": true,
+                  "InterfaceType": "WiFi",
+                  "ActiveLastChange": "2026-03-06T10:31:08+0000"
+                },
+                {
+                  "uid": 2,
+                  "Alias": "HOST-2",
+                  "PhysAddress": "B0:C1:D2:00:00:02",
+                  "IPAddress": "192.0.2.11",
+                  "AddressSource": "DHCP",
+                  "HostName": "living-room-tv",
+                  "UserHostName": "",
+                  "UserFriendlyName": "",
+                  "Active": true,
+                  "InterfaceType": "Ethernet",
+                  "ActiveLastChange": "2026-03-01T08:00:00+0000"
+                },
+                {
+                  "uid": 3,
+                  "Alias": "HOST-3",
+                  "PhysAddress": "B0:C1:D2:00:00:03",
+                  "IPAddress": "192.0.2.12",
+                  "AddressSource": "DHCP",
+                  "HostName": "bobs-laptop",
+                  "UserHostName": "Bob laptop",
+                  "UserFriendlyName": "",
+                  "Active": false,
+                  "InterfaceType": "WiFi",
+                  "ActiveLastChange": "2026-03-05T22:10:00+0000"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "events": []
+  }
+}
