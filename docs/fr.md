@@ -1,67 +1,136 @@
-# Template de démonstration
+# BT Smart Hub
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Suivez votre **BT Smart Hub** dans Gladys Assistant : qui est à la maison, combien d'appareils sont
+connectés, et une alerte quand un appareil jamais vu rejoint votre réseau. Tout reste sur votre
+réseau local : l'intégration lit les pages de l'interface web de la box, sans mot de passe et sans
+aucun cloud. Elle ne fait que lire : rien n'est jamais modifié sur la box.
 
-## Ce que vous obtenez
+Développée sans le matériel : vos retours sont les bienvenus, dans
+[les issues du projet](https://github.com/guim31/gladys-bt-smart-hub/issues). Cette intégration
+n'est pas affiliée à BT.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Présentation
+
+- **Présence** : chaque appareil choisi (un téléphone, un portable, un NAS filaire) devient un
+  capteur de présence, présent tant que le Smart Hub le voit connecté, en Wi-Fi, par un disque
+  Wi-Fi ou par câble.
+- **La box** : les appareils connectés et, sur un Smart Hub 2, depuis quand la box est allumée, son
+  firmware et ses disques Wi-Fi.
+- **Nouveaux appareils** : un déclencheur de scène quand la box liste un appareil qu'elle ne
+  listait pas encore.
+- **Scènes** : un appareil suivi est arrivé ou parti, un nouvel appareil ; une action qui lit la box
+  tout de suite.
+- **Widgets** : le BT Smart Hub, et les appareils présents.
+
+## Prérequis
+
+- Un **BT Smart Hub 2**, ou un **BT Smart Hub** (Home Hub 6), sur votre réseau local. Aucun mot de
+  passe n'est nécessaire : l'intégration lit ce que la box montre sur sa page « My devices ».
+- Gladys Assistant 5.3 ou plus récent, sur le même réseau local que la box.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+- **Adresse du Smart Hub** : `192.168.1.254` (par défaut) ou l'adresse de votre box, avec `:port`
+  si besoin.
+- **Modèle** : « Détecter automatiquement » (par défaut) essaie d'abord les pages du Smart Hub 2,
+  puis la connexion du Smart Hub (Home Hub 6). Choisissez le modèle si la détection échoue.
+- **Intervalle de rafraîchissement** : de 30 secondes à 5 minutes (1 minute par défaut).
+- **Délai de départ (minutes)** : un appareil qui n'est plus vu ne compte comme absent qu'après ce
+  délai (5 minutes par défaut, de 0 à 60).
+- **Langue des noms** : langue des noms d'appareils et de fonctionnalités (français par défaut),
+  fixés quand un appareil est ajouté à Gladys.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+## Appareils
 
-## Actions
+Ouvrez l'onglet **Découverte** de l'intégration : la box vient en premier, puis les appareils
+qu'elle connaît, les suivis d'abord, puis ceux qui ont un nom, puis les plus récemment vus (250 au
+plus).
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+### Le BT Smart Hub
 
-## Scènes
+Nommé d'après son modèle (« BT Smart Hub 2 »), avec les fonctionnalités que la box expose :
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+| Fonctionnalité      | Signification                                      |
+| ------------------- | -------------------------------------------------- |
+| Appareils connectés | appareils connectés à la box en ce moment          |
+| Box allumée depuis  | heures depuis le démarrage de la box (Smart Hub 2) |
+| Version du firmware | la version logicielle de la box (Smart Hub 2)      |
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+Rien n'est pilotable.
 
-## Tableau de bord
+### Appareils du réseau (présence)
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Chaque appareil ajouté reçoit une fonctionnalité, **Présence** : 1 tant que la box le voit
+connecté, 0 quand il n'a plus été vu pendant le délai de départ. Un téléphone en veille quitte le
+Wi-Fi quelques minutes : gardez un délai de quelques minutes. Quand la box ne peut pas être lue,
+les présences ne changent pas.
+
+## Widgets
+
+- **BT Smart Hub** : les appareils connectés (sur ceux que la box connaît), puis, sur un Smart Hub
+  2, la durée depuis le démarrage, le firmware et l'état de chaque disque Wi-Fi. Réglages :
+  Afficher durée et firmware, Afficher les disques Wi-Fi.
+- **Appareils présents** : les appareils suivis avec le nom que vous leur avez donné dans Gladys,
+  présents d'abord, et depuis quand un appareil absent est parti. Réglage : tous les appareils
+  suivis, ou les appareils présents seulement.
+
+## Déclencheurs de scène
+
+- **Un appareil suivi est arrivé** : un des appareils ajoutés à Gladys est de nouveau connecté.
+  Variables : appareil, nom de l'appareil, adresse MAC, adresse IP.
+- **Un appareil suivi est parti** : un des appareils ajoutés à Gladys n'a plus été vu pendant le
+  délai de départ. Mêmes variables.
+- **Un nouvel appareil a rejoint le réseau** : la box liste un appareil qu'elle ne listait pas
+  depuis le démarrage de l'intégration (un visiteur, un appareil inconnu). Variables : nom de
+  l'appareil, adresse MAC, adresse IP. La box se souvient des appareils qu'elle a vus : un appareil
+  connu qui revient n'est pas nouveau.
+
+Aucun événement à la première lecture après un démarrage, seulement sur un changement, ni après un
+redémarrage de la box.
+
+## Actions de scène
+
+- **Lire le Smart Hub maintenant** : lit la box tout de suite, et donne deux valeurs aux étapes
+  suivantes de la scène : Appareils connectés, Appareils suivis présents. Une box qui ne répond pas
+  s'affiche en rouge.
+
+## Actions de configuration
+
+- **Tester la connexion** : détecte de nouveau le modèle et lit la box, puis affiche le modèle, le
+  firmware, le nombre d'appareils et de disques Wi-Fi. Un échec s'affiche en rouge avec sa raison.
+
+## Exemples de scènes
+
+- « Quand **Un appareil suivi est parti** et que personne n'est présent, éteindre les lumières. »
+- « Quand **Un nouvel appareil a rejoint le réseau**, m'envoyer son nom et son adresse MAC. »
+- « Quand **Un appareil suivi est arrivé** (le téléphone d'un enfant), m'envoyer un message. »
+
+## Utilisation du réseau
+
+L'intégration lit la box comme le fait son interface web, et comme l'intégration Home Assistant.
+Sur un **Smart Hub 2** : `GET /cgi/cgi_basicMyDevice.js` (les appareils), puis
+`GET /cgi/cgi_owl.js` (la box et ses disques), deux petites pages par lecture. Sur un **Smart Hub**
+(Home Hub 6) : la connexion invité intégrée, puis la liste des appareils, deux petites requêtes sur
+`/cgi/json-req`. Aucun mot de passe n'est envoyé, rien ne part sur Internet.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **Le Smart Hub ne répond pas à cette adresse** : vérifiez l'adresse (`192.168.1.254` par
+  défaut), et que Gladys est sur le même réseau que la box.
+- **Pas de BT Smart Hub de ce modèle à cette adresse** : un autre appareil répond à cette adresse,
+  ou le modèle choisi n'est pas celui de la box : choisissez « Détecter automatiquement », ou
+  l'autre modèle.
+- **Ni durée ni firmware** : le Smart Hub (Home Hub 6) ne les montre pas sans mot de passe, et
+  certains firmwares du Smart Hub 2 non plus.
+
+`LOG_LEVEL=debug` affiche chaque lecture dans les logs de l'intégration.
+
+## Limites
+
+- Développée et testée sans le matériel, contre une simulation de la box construite d'après les
+  réponses lues et testées par la bibliothèque de l'intégration Home Assistant (créditée dans le
+  README) : à confirmer sur une vraie box, le Smart Hub (Home Hub 6) surtout.
+- L'état de la connexion Internet n'est pas lu : la box ne le montre pas sans mot de passe.
+- La présence suit la liste des appareils de la box : un téléphone avec une adresse MAC aléatoire
+  par réseau apparaît sous cette adresse.
+- L'intégration ne fait que lire : ni coupure du Wi-Fi, ni redémarrage.

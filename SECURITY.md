@@ -30,6 +30,17 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores nothing under `/data`, and holds no secret: the
+configuration (address of the hub, model, interval, departure delay, language)
+is kept by Gladys and sent to the container at start. The integration reads
+the BT Smart Hub on the local network only, over plain HTTP as the hub's web
+interface does, without any password (the pages of a Smart Hub 2 need none; a
+Smart Hub 1 is read as its built-in `guest` user, whose password is empty). It
+never writes to the hub, never talks to the Internet, and never writes the
+session id nor the nonce of a guest session to the logs. The MAC and IP
+addresses of the devices of the network are sent to Gladys only.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+the firmware of the hub, and the third-party services and devices the
+integration talks to.
