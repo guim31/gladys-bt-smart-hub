@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-bt-smart-hub",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "BT Smart Hub (presence of the devices, devices connected) for Gladys Assistant",
   "type": "module",
   "main": "index.js",
   "scripts": {

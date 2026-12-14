@@ -16,8 +16,8 @@ its only runtime dependency. It started from the official JavaScript template.
 ```bash
 npm install
 npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+node --test test/hub.test.js              # one file
+node --test --test-name-pattern "presence" # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -32,14 +32,22 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/app.js                        registers every SDK handler on the reader (tests drive the same wiring)
+src/hub.js                        the reading timer, presence, scene events, states, status, reports
+src/devices.js                    the Gladys devices (hub, network devices) and feature names
+src/presence.js                   presence with a departure delay
+src/bt/client.js                  read-only client: Smart Hub 2 pages, Smart Hub 1 guest session, detection
+src/bt/model.js                   parsing of the JavaScript pages and of the JSON host table
+src/bt/http.js                    the network seam (node:http / node:https)
+src/bt/errors.js                  error kinds the user can act on
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/texts.js                      texts sent to Gladys (status, errors, report), four languages
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (en/fr mandatory)
+test/helpers/fakeHub.js           a faithful in-memory Smart Hub (both models)
+scripts/serve-fake-hub.js         the same fake hub over real HTTP (Docker checks)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
@@ -58,7 +66,7 @@ test/                             node --test, against the SDK's fake Gladys (in
   one, `0`/`0` for a feature without a range (text, image...). A missing one
   can pass the publication on a core that does not check it, then fail when
   the user clicks "Add" (HTTP 422 `t_device_feature.min cannot be null`). The
-  SDK's fake Gladys refuses it on publication, and `test/devices.test.js`
+  SDK's fake Gladys refuses it on publication, and `test/gladys-rules.test.js`
   checks them.
 - **The container rootfs is read-only.** Write only under `/data`, the one
   writable volume. Never log tokens, passwords or API keys.
@@ -78,8 +86,8 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** exists in English, French, German and Spanish: action
+  messages, manifest texts, and `docs/{en,fr,de,es}.md`, kept in sync.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +267,37 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## BT Smart Hub (cette intégration)
+
+- **Source** : la bibliothèque `btsmarthub_devicelist` (MIT) de l'intégration Home Assistant
+  `bt_smarthub` (adresse par défaut `192.168.1.254`). Pas de mot de passe : seules les pages que
+  la box montre sans connexion.
+- **Smart Hub 2** : `GET /cgi/cgi_basicMyDevice.js` avec le `Referer`
+  `http://<hôte>/basic_-_my_devices.htm` (la bibliothèque l'envoie, ses tests l'exigent).
+  `var known_device_list=[{mac:'…',…},null];` : littéraux d'objets JavaScript, valeurs entre
+  apostrophes et **percent-encodées** (`%3A`, `%2E`, `%27`), `activity:'1'` = connecté, nom =
+  `name` sinon `hostname` (comme HA). Lu par un petit analyseur, jamais évalué. Une MAC peut y
+  figurer deux fois : l'entrée connectée l'emporte. Une séquence cassée (`fe80%`) reste telle quelle.
+- `GET /cgi/cgi_owl.js` : `owl_tplg` (la box, `parent_id` `NULL` : `model_name`, `sw_ver`,
+  `uptime` en secondes ; puis les disques Wi-Fi), `owl_station`. Facultatif : refusé, redemandé
+  une heure plus tard ; jamais une raison d'échouer.
+- **Smart Hub 1** (Home Hub 6, Sagemcom) : `POST /cgi/json-req`, champ `req` (JSON encodé comme
+  `quote(..., safe="/~")` de Python), cookie `session=<JSON>`. Connexion `logIn` de l'utilisateur
+  `guest` (mot de passe vide, valeurs constantes de la bibliothèque) → `nonce` et `id` ; puis
+  `getValue` `Device/Hosts/Hosts` signé par `auth-key` (voir `hub1AuthKey` dans
+  `src/bt/client.js` : MD5 de `guest:<nonce>:` + MD5 du mot de passe vide, puis de l'id de la
+  requête, du `cnonce` et de `JSON:/cgi/json-req`). Une session par lecture. **Aucune capture publiée** :
+  fixtures construites d'après le code de la bibliothèque et la table TR-181 `Hosts`
+  (`PhysAddress`, `IPAddress`, `UserHostName`, `Active`), à confirmer sur une vraie box.
+- **Détection** : page de la Smart Hub 2 lisible → 2 ; connexion invité acceptée → 1 (la
+  bibliothèque testait `GET /gui/#/…`, dont le fragment n'est jamais envoyé : non repris). Un
+  modèle détecté est redétecté après un échec et à « Tester la connexion ».
+- **Identité** : `external_id` constant (`hub:smart-hub`) ; un autre modèle à la même adresse
+  remet les relevés à zéro. Redémarrage de la box (uptime en baisse) : pas de `new_device`, délai
+  de départ compté depuis le retour.
+- L'état de la connexion Internet n'est pas lu (pas exposé sans mot de passe d'après la
+  bibliothèque).
+- Les fixtures de `test/fixtures/smarthub2/` sont du JavaScript : exclues de Prettier
+  (`.prettierignore`) et d'ESLint, sinon le formatage les réécrit.
+- `countries: ["GB"]` impose `gladys_version >=5.3.0`.
