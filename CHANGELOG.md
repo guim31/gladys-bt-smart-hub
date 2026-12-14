@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 
 - First version: the BT Smart Hub 2 and Smart Hub (Home Hub 6) on the local
@@ -26,4 +28,5 @@ the notes of the version's GitHub Release.
 - "Test the connection" action, and documentation in English, French, German
   and Spanish.
 
-[Unreleased]: https://github.com/guim31/gladys-bt-smart-hub/commits/main
+[Unreleased]: https://github.com/guim31/gladys-bt-smart-hub/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-bt-smart-hub/releases/tag/v1.0.0
